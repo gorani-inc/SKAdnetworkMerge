@@ -22,7 +22,7 @@ macOS 14 이상에서 실행하는 SwiftUI 앱입니다. iOS 프로젝트의 Inf
 
 ## GitHub 데이터 동기화
 
-기본 저장소는 `swift-man/SKAdnetworkMerge`입니다. 앱 시작 및 동기화 버튼에서 기본 브랜치의 `catalog.json`을 읽습니다. 현재 공개 저장소 읽기를 지원하며 인증 토큰을 앱에 포함하지 않습니다. 실패하면 마지막 검증 캐시를 유지합니다. 저장소가 비어 있으면 404 오류가 표시됩니다.
+기본 저장소는 `gorani-inc/SKAdnetworkMerge`입니다. 이전 기본 주소는 자동으로 새 주소를 사용하고, 사용자가 지정한 다른 저장소는 유지합니다. 앱 시작 및 동기화 버튼에서 기본 브랜치의 `catalog.json`을 읽습니다. 현재 공개 저장소 읽기를 지원하며 인증 토큰을 앱에 포함하지 않습니다. 실패하면 마지막 검증 캐시를 유지합니다. 저장소가 비어 있으면 404 오류가 표시됩니다.
 
 데이터 관리에서 내보낸 `catalog.json`을 저장소 루트에 게시하면 앱에서 동기화할 수 있습니다. 스키마는 다음과 같습니다. 아래 ID는 형식 설명용 예시이며 완전한 업체 목록이 아닙니다.
 
@@ -58,6 +58,23 @@ python3 scripts/collect_catalog.py --approve applovin REVIEWED_SHA256
 ```
 
 이 명령은 catalog.json과 업체명 기반 vendors 문서를 갱신합니다. 변경사항을 PR에 포함하고 검토 후 머지해야 앱이 가져갑니다. `.github/workflows/collect-catalog.yml`은 하루 한 번 또는 수동으로 후보를 수집해 Ready PR을 생성합니다. 기존 후보 브랜치가 있으면 중복 PR을 만들지 않습니다. 머지 후 브랜치를 삭제하세요. 워크플로가 실제로 동작하려면 저장소에 게시하고 Actions의 PR 생성 권한을 허용해야 합니다.
+
+## 오픈소스 라이선스
+
+앱 메뉴의 **SKANMerge > 오픈소스 라이선스…**에서 패키지별 라이선스 전문을 오프라인으로 확인합니다.
+화면은 [OpenSourceLicensesView](https://github.com/swift-man/OpenSourceLicensesView)를 사용합니다.
+
+패키지를 추가하거나 버전·커밋을 변경할 때마다 해당 커밋의 라이선스 유형과 파일명을
+다시 확인하고 `scripts/generate_licenses.py`의 `PACKAGES`에 반영하세요.
+태그 버전이 없으면 커밋 SHA 앞 12자리를 표시합니다.
+아래 명령으로 목록을 재생성한 뒤 `SKANMergeTests/LicensesTests.swift`의 버전·라이선스·저작권
+기대값을 원문과 대조해 갱신하고 `Package.resolved`, `licenses.json`과 함께 커밋합니다.
+
+```sh
+xcodebuild -project SKANMerge.xcodeproj -scheme SKANMerge -derivedDataPath DerivedDataWorkspace -resolvePackageDependencies
+python3 scripts/generate_licenses.py DerivedDataWorkspace/SourcePackages/checkouts
+python3 scripts/generate_licenses.py DerivedDataWorkspace/SourcePackages/checkouts --check
+```
 
 ## 검증
 

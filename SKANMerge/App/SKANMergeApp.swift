@@ -19,6 +19,10 @@ struct SKANMergeApp: App {
                 .onAppear { appDelegate.textModel = textViewModel }
         }
         .defaultSize(width: 1200, height: 720)
+        Window("오픈소스 라이선스", id: "licenses") {
+            LicensesView()
+        }
+        .defaultSize(width: 860, height: 560)
     }
 }
 
@@ -34,6 +38,7 @@ private extension FocusedValues {
 }
 
 private struct WorkspaceCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
     @FocusedValue(\.plistWorkspace) private var workspace
 
     private var active: PlistWorkspaceModel? {
@@ -42,6 +47,9 @@ private struct WorkspaceCommands: Commands {
     }
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("오픈소스 라이선스…") { openWindow(id: "licenses") }
+        }
         CommandGroup(replacing: .newItem) {
             Button("Info.plist 열기…") { active?.openFiles() }.keyboardShortcut("o").disabled(active == nil)
             Button("새 Info.plist") { active?.newFile() }.keyboardShortcut("n").disabled(active == nil)

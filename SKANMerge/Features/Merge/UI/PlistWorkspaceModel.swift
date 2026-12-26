@@ -36,9 +36,16 @@ final class PlistWorkspaceModel {
     var canSyncCatalog: Bool { !isCatalogLocked && !isSyncing }
     private let store: CatalogStore
 
+    static func catalogRepository(saved: String?) -> String {
+        guard let saved,
+              saved.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() != "swift-man/skadnetworkmerge"
+        else { return "gorani-inc/SKAdnetworkMerge" }
+        return saved
+    }
+
     init(store: CatalogStore = CatalogStore()) {
         self.store = store
-        repository = UserDefaults.standard.string(forKey: "catalogRepository") ?? "swift-man/SKAdnetworkMerge"
+        repository = Self.catalogRepository(saved: UserDefaults.standard.string(forKey: "catalogRepository"))
         do {
             let cache = try store.loadCache()
             catalog = cache.catalog

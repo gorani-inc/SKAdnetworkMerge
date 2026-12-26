@@ -206,8 +206,18 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(AdCatalog.validID(id))
     }
 
+    @MainActor
+    func testTransferredRepositoryKeepsCustomSettings() {
+        for saved in [nil, "swift-man/SKAdnetworkMerge", " Swift-Man/skadnetworkmerge "] {
+            XCTAssertEqual(PlistWorkspaceModel.catalogRepository(saved: saved), "gorani-inc/SKAdnetworkMerge")
+        }
+        for saved in ["", "team/custom"] {
+            XCTAssertEqual(PlistWorkspaceModel.catalogRepository(saved: saved), saved)
+        }
+    }
+
     func testRepositoryURLRejectsPathsAndQueryInjection() throws {
-        XCTAssertEqual(try CatalogStore.requestURL(repository: "swift-man/SKAdnetworkMerge").host, "api.github.com")
+        XCTAssertEqual(try CatalogStore.requestURL(repository: "gorani-inc/SKAdnetworkMerge").host, "api.github.com")
         for invalid in ["", "https://github.com/a/b", "a/b/c", "a/b?ref=other", "../..", "a\n/b", "a/b\n"] {
             XCTAssertThrowsError(try CatalogStore.requestURL(repository: invalid))
         }

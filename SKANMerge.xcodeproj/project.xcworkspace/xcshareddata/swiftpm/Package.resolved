@@ -1,0 +1,15 @@
+{
+  "originHash" : "6f8edbb00e3f74ba0148b35cfbe087cdc34b93dc0585ff186147e09b9c1366f6",
+  "pins" : [
+    {
+      "identity" : "opensourcelicensesview",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-man/OpenSourceLicensesView.git",
+      "state" : {
+        "revision" : "0d8e098724385f58e4be266989e809e5664c0025",
+        "version" : "0.3.0"
+      }
+    }
+  ],
+  "version" : 3
+}
