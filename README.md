@@ -59,6 +59,21 @@ python3 scripts/collect_catalog.py --approve applovin REVIEWED_SHA256
 
 이 명령은 catalog.json과 업체명 기반 vendors 문서를 갱신합니다. 변경사항을 PR에 포함하고 검토 후 머지해야 앱이 가져갑니다. `.github/workflows/collect-catalog.yml`은 하루 한 번 또는 수동으로 후보를 수집해 Ready PR을 생성합니다. 기존 후보 브랜치가 있으면 중복 PR을 만들지 않습니다. 머지 후 브랜치를 삭제하세요. 워크플로가 실제로 동작하려면 저장소에 게시하고 Actions의 PR 생성 권한을 허용해야 합니다.
 
+## 오픈소스 라이선스
+
+앱 메뉴의 **SKANMerge > 오픈소스 라이선스…**에서 패키지별 라이선스 전문을 오프라인으로 확인합니다.
+화면은 [OpenSourceLicensesView](https://github.com/swift-man/OpenSourceLicensesView)를 사용합니다.
+
+패키지를 추가할 때는 원문의 라이선스 유형과 파일명을 확인해 `scripts/generate_licenses.py`의
+`PACKAGES`에 등록하세요. 패키지 버전 변경 후에는 다음 명령으로 고정된 Git 커밋에서 목록을
+다시 생성하고 `Package.resolved`와 `licenses.json`을 함께 커밋합니다.
+
+```sh
+xcodebuild -project SKANMerge.xcodeproj -scheme SKANMerge -derivedDataPath DerivedDataWorkspace -resolvePackageDependencies
+python3 scripts/generate_licenses.py DerivedDataWorkspace/SourcePackages/checkouts
+python3 scripts/generate_licenses.py DerivedDataWorkspace/SourcePackages/checkouts --check
+```
+
 ## 검증
 
 ```sh

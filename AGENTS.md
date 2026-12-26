@@ -114,4 +114,4 @@
 
 <!-- gorani-common:end -->
 
-**이 저장소가 쓰는 소유 패키지**: 없음
+**이 저장소가 쓰는 소유 패키지**: swift-man/OpenSourceLicensesView
