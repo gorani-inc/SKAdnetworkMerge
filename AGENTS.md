@@ -91,7 +91,7 @@
 - 최신 데이터 수집과 병합 초안 생성은 자동화할 수 있지만, 최종 머지 결과 반영 여부는 사용자가 검증한 뒤 결정한다.
 - 앱에서 자동으로 불러오는 대상은 검증이 끝난 최신 repository 데이터로 한정한다.
 - 외부 사이트의 변경 내용을 즉시 결과에 반영하기보다, 저장소에 정리된 검증 완료 데이터와 사용자 입력을 우선 병합한다.
-- 기본 동기화 저장소는 `swift-man/SKAdnetworkMerge`이며 기본 브랜치의 `catalog.json`을 읽는다.
+- 기본 동기화 저장소는 `gorani-inc/SKAdnetworkMerge`이며 기본 브랜치의 `catalog.json`을 읽는다.
 - `candidates/`는 미검증 수집 후보이고 `catalog.json`은 사용자 검증 완료 데이터다. 자동 수집기는 검증 카탈로그를 직접 수정하지 않는다.
 
 <!-- gorani-common:start v62 public 조직 공통 원본 -->
