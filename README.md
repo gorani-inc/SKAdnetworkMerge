@@ -64,9 +64,11 @@ python3 scripts/collect_catalog.py --approve applovin REVIEWED_SHA256
 앱 메뉴의 **SKANMerge > 오픈소스 라이선스…**에서 패키지별 라이선스 전문을 오프라인으로 확인합니다.
 화면은 [OpenSourceLicensesView](https://github.com/swift-man/OpenSourceLicensesView)를 사용합니다.
 
-패키지를 추가할 때는 원문의 라이선스 유형과 파일명을 확인해 `scripts/generate_licenses.py`의
-`PACKAGES`에 등록하세요. 패키지 버전 변경 후에는 다음 명령으로 고정된 Git 커밋에서 목록을
-다시 생성하고 `Package.resolved`와 `licenses.json`을 함께 커밋합니다.
+패키지를 추가하거나 버전·커밋을 변경할 때마다 해당 커밋의 라이선스 유형과 파일명을
+다시 확인하고 `scripts/generate_licenses.py`의 `PACKAGES`에 반영하세요.
+태그 버전이 없으면 커밋 SHA 앞 12자리를 표시합니다.
+아래 명령으로 목록을 재생성한 뒤 `SKANMergeTests/LicensesTests.swift`의 버전·라이선스·저작권
+기대값을 원문과 대조해 갱신하고 `Package.resolved`, `licenses.json`과 함께 커밋합니다.
 
 ```sh
 xcodebuild -project SKANMerge.xcodeproj -scheme SKANMerge -derivedDataPath DerivedDataWorkspace -resolvePackageDependencies

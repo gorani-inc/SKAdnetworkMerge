@@ -21,12 +21,13 @@ def generate(pins, checkouts):
         url = pin["location"].removesuffix(".git")
         checkout = checkouts / url.rsplit("/", 1)[-1]
         revision = pin["state"]["revision"]
+        version = pin["state"].get("version") or revision[:12]
         text = subprocess.check_output(
             ["git", "show", f"{revision}:{filename}"], cwd=checkout
         ).decode("utf-8")
         if not text.strip():
             raise ValueError(f"Empty license for {identity}")
-        entries.append(dict(id=identity, name=name, version=pin["state"]["version"],
+        entries.append(dict(id=identity, name=name, version=version,
                             repositoryURL=url, licenseName=license_name,
                             licenseFileName=filename, licenseText=text))
     return json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
