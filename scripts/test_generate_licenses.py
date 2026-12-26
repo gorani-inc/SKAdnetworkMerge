@@ -3,7 +3,20 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from generate_licenses import generate, PACKAGES
+from generate_licenses import generate, metadata, LOCK, OUTPUT, PACKAGES
+
+
+class BundledLicenseTests(unittest.TestCase):
+    def test_license_metadata_matches_resolved_packages_offline(self):
+        pins = json.loads(LOCK.read_text(encoding="utf-8"))["pins"]
+        expected = [metadata(item) for item in sorted(pins, key=lambda item: item["identity"])]
+        entries = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        self.assertIsInstance(entries, list)
+        for entry in entries:
+            text = entry.pop("licenseText")
+            self.assertIsInstance(text, str)
+            self.assertTrue(text.strip(), f"Empty license for {entry['id']}")
+        self.assertEqual(entries, expected, "Regenerate licenses.json after changing Package.resolved")
 
 
 def pin(identity, **state):

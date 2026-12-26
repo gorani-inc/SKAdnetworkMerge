@@ -67,6 +67,9 @@ python3 scripts/collect_catalog.py --approve applovin REVIEWED_SHA256
 패키지를 추가하거나 버전·커밋을 변경할 때마다 해당 커밋의 라이선스 유형과 파일명을
 다시 확인하고 `scripts/generate_licenses.py`의 `PACKAGES`에 반영하세요.
 태그 버전이 없으면 커밋 SHA 앞 12자리를 표시합니다.
+필수 `lint` 검사는 패키지 체크아웃 없이 목록의 ID·버전·출처와 등록된 라이선스 정보가 일치하는지,
+전문이 비어 있지 않은지 확인합니다. 전문이 원본과 같은지는 아래 `--check` 명령으로 확인합니다.
+
 아래 명령으로 목록을 재생성한 뒤 `SKANMergeTests/LicensesTests.swift`의 버전·라이선스·저작권
 기대값을 원문과 대조해 갱신하고 `Package.resolved`, `licenses.json`과 함께 커밋합니다.
 

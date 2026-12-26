@@ -7,29 +7,33 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "SKANMerge.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 OUTPUT = ROOT / "SKANMerge/Features/Licenses/licenses.json"
-# Confirm each package's license type and filename before adding it.
+# Confirm license type and filename when adding a package or changing its revision.
 PACKAGES = {"opensourcelicensesview": ("OpenSourceLicenses", "MIT", "LICENSE")}
+
+
+def metadata(pin):
+    identity = pin["identity"]
+    if identity not in PACKAGES:
+        raise ValueError(f"Review license metadata for {identity} before generating")
+    name, license_name, filename = PACKAGES[identity]
+    state = pin["state"]
+    return dict(id=identity, name=name, version=state.get("version") or state["revision"][:12],
+                repositoryURL=pin["location"].removesuffix(".git"),
+                licenseName=license_name, licenseFileName=filename)
 
 
 def generate(pins, checkouts):
     entries = []
     for pin in sorted(pins, key=lambda item: item["identity"]):
-        identity = pin["identity"]
-        if identity not in PACKAGES:
-            raise ValueError(f"Review license metadata for {identity} before generating")
-        name, license_name, filename = PACKAGES[identity]
-        url = pin["location"].removesuffix(".git")
-        checkout = checkouts / url.rsplit("/", 1)[-1]
+        entry = metadata(pin)
+        checkout = checkouts / entry["repositoryURL"].rsplit("/", 1)[-1]
         revision = pin["state"]["revision"]
-        version = pin["state"].get("version") or revision[:12]
         text = subprocess.check_output(
-            ["git", "show", f"{revision}:{filename}"], cwd=checkout
+            ["git", "show", f"{revision}:{entry['licenseFileName']}"], cwd=checkout
         ).decode("utf-8")
         if not text.strip():
-            raise ValueError(f"Empty license for {identity}")
-        entries.append(dict(id=identity, name=name, version=version,
-                            repositoryURL=url, licenseName=license_name,
-                            licenseFileName=filename, licenseText=text))
+            raise ValueError(f"Empty license for {entry['id']}")
+        entries.append(dict(entry, licenseText=text))
     return json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
 
 
