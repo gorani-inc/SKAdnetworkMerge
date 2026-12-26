@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from generate_licenses import generate, metadata, LOCK, OUTPUT, PACKAGES
 
@@ -38,11 +38,17 @@ class LicenseGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Empty license for alpha"):
             generate([pin("alpha")], Path("checkouts"))
 
-    @patch("generate_licenses.subprocess.check_output", return_value=b"License text\n")
-    def test_order_and_pinned_revision_fallback(self, read):
-        branch = pin("beta", branch="main")
-        entries = json.loads(generate([branch, pin("alpha", version="1.0.0")], Path("checkouts")))
-        self.assertEqual([(e["id"], e["version"]) for e in entries],
-                         [("alpha", "1.0.0"), ("beta", "0123456789ab")])
-        read.assert_called_with(["git", "show", branch["state"]["revision"] + ":COPYING"],
-                                cwd=Path("checkouts/beta"))
+    @patch("generate_licenses.subprocess.check_output", side_effect=[b"Alpha license\n", b"Beta license\n"])
+    def test_each_license_uses_its_pinned_source_in_identity_order(self, read):
+        alpha = pin("alpha", version="1.0.0", revision="a" * 40)
+        beta = pin("beta", branch="main")
+        entries = json.loads(generate([beta, alpha], Path("checkouts")))
+
+        self.assertEqual(read.call_args_list, [
+            call(["git", "show", alpha["state"]["revision"] + ":LICENSE"], cwd=Path("checkouts/alpha")),
+            call(["git", "show", beta["state"]["revision"] + ":COPYING"], cwd=Path("checkouts/beta")),
+        ])
+        self.assertEqual([(e["id"], e["version"], e["licenseText"]) for e in entries], [
+            ("alpha", "1.0.0", "Alpha license\n"),
+            ("beta", "0123456789ab", "Beta license\n"),
+        ])
